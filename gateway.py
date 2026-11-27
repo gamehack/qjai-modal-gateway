@@ -120,7 +120,7 @@ app = modal.App(APP_NAME)
 image = modal.Image.debian_slim(python_version="3.12").pip_install("fastapi==0.128.0")
 
 @app.function(image=image, cpu=0.125, memory=256, min_containers=0,
-              max_containers=1, scaledown_window=2, timeout=30, retries=0)
+              max_containers=1, scaledown_window=2, timeout=30)
 @modal.asgi_app(requires_proxy_auth=True)
 def api():
     return create_api(ModalBackend())
