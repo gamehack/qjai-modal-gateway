@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.venv/
+.modal.toml
+__pycache__/
+*.py[cod]
+.pytest_cache/

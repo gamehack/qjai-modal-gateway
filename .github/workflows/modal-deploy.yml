@@ -1,0 +1,33 @@
+name: Deploy and verify Gateway
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gateway-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Deploy authenticated Gateway and verify
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          MODAL_PROXY_KEY: ${{ secrets.MODAL_PROXY_KEY }}
+          MODAL_PROXY_SECRET: ${{ secrets.MODAL_PROXY_SECRET }}
+        run: |
+          test -n "$MODAL_TOKEN_ID" && test -n "$MODAL_TOKEN_SECRET" && test -n "$MODAL_PROXY_KEY" && test -n "$MODAL_PROXY_SECRET" || {
+            echo "::error::Missing Modal deployment or proxy credentials."
+            exit 1
+          }
+          modal deploy gateway.py
+          python scripts/verify.py
